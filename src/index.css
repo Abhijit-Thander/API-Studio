@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Theme colors as CSS variables, so the theme toggle later only flips one class */
+:root {
+  --bg: #000000;
+  --surface: #0d0d0d;
+  --surface-2: #161616;
+  --line: #262626;
+  --fg: #ffffff;
+  --muted: #8a8a8a;
+}
+
+.light {
+  --bg: #ffffff;
+  --surface: #f6f6f6;
+  --surface-2: #ececec;
+  --line: #e0e0e0;
+  --fg: #000000;
+  --muted: #6b6b6b;
+}
+
+/* css-lint-disable unknownAtRules */
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", Menlo, monospace;
+
+  --color-brand: #f505aa;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+}
+/* css-lint-enable unknownAtRules */
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased text-[13px];
+  }
+  /* Thin dev-tool scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 8px;
+  }
+}
