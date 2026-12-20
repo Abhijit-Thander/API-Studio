@@ -1,18 +1,7 @@
 import { ChevronDown, Moon, Search, Sun } from "lucide-react";
 import { useTheme } from "../../hooks/useTheme";
 import EnvSelect from "./EnvSelect";
-
-function Logo() {
-  return (
-    <div className="flex items-center gap-2">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <rect width="24" height="24" rx="6" fill="#F505AA" />
-        <path d="M9 7l8 5-8 5V7z" fill="#fff" />
-      </svg>
-      <span className="text-sm font-semibold tracking-tight">API Studio</span>
-    </div>
-  );
-}
+import Logo from "../Ui/Logo";
 
 export default function TopBar() {
   const { theme, toggle } = useTheme();
