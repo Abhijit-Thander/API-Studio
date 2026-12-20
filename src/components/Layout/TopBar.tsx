@@ -1,5 +1,6 @@
 import { ChevronDown, Moon, Search, Sun } from "lucide-react";
 import { useTheme } from "../../hooks/useTheme";
+import EnvSelect from "./EnvSelect";
 
 function Logo() {
   return (
@@ -38,11 +39,7 @@ export default function TopBar() {
       </div>
 
       {/* Environment */}
-      <button className="flex h-8 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 hover:border-muted">
-        <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-        Production
-        <ChevronDown size={14} className="text-muted" />
-      </button>
+      <EnvSelect />
 
       <button
         onClick={toggle}

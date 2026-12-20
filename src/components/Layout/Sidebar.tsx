@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { collections, environments } from "../../data/mock";
 import MethodBadge from "../Ui/MethodBadge";
+import { useStudio } from "../../store/useStudio";
 
 type Nav = "collections" | "history" | "environments" | "settings";
 
@@ -76,9 +77,15 @@ function NavItem(props: {
 
 export default function Sidebar() {
   const [nav, setNav] = useState<Nav>("collections");
-  const [activeRequest, setActiveRequest] = useState("r1");
+  // const [activeRequest, setActiveRequest] = useState("r1");
   const [openIds, setOpenIds] = useState<Set<string>>(new Set(["c1", "f1"]));
-  const [activeEnv, setActiveEnv] = useState("Local");
+  // const [activeEnv, setActiveEnv] = useState("Local");
+
+  const activeRequest = useStudio((s) => s.activeId);
+  const openSaved = useStudio((s) => s.openSaved);
+  const activeEnv = useStudio((s) => s.activeEnv);
+  const setEnv = useStudio((s) => s.setEnv);
+  const addTab = useStudio((s) => s.addTab);
 
   const toggle = (id: string) =>
     setOpenIds((prev) => {
@@ -93,7 +100,10 @@ export default function Sidebar() {
   return (
     <aside className="flex w-62.5 shrink-0 flex-col border-r border-line bg-surface">
       <div className="p-3">
-        <button className="flex h-9 w-full items-center cursor-pointer justify-center gap-2 rounded-lg bg-brand font-medium text-white active:scale-96 transition-transform duration-150 hover:brightness-110">
+        <button
+          onClick={addTab}
+          className="flex h-9 w-full items-center cursor-pointer justify-center gap-2 rounded-lg bg-brand font-medium text-white active:scale-96 transition-transform duration-150 hover:brightness-110"
+        >
           <Plus size={16} />
           New Request
         </button>
@@ -150,7 +160,8 @@ export default function Sidebar() {
                           return (
                             <button
                               key={r.id}
-                              onClick={() => setActiveRequest(r.id)}
+                              // onClick={() => setActiveRequest(r.id)}
+                              onClick={() => openSaved(r)}
                               className={`ml-3 flex h-7 w-[calc(100%-12px)] items-center gap-2 rounded-md px-2 text-left ${
                                 active
                                   ? "bg-surface-2 text-fg ring-1 ring-brand/60"
@@ -193,7 +204,7 @@ export default function Sidebar() {
             {environments.map((e) => (
               <button
                 key={e}
-                onClick={() => setActiveEnv(e)}
+                onClick={() => setEnv(e)}
                 className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-muted hover:bg-surface-2 hover:text-fg"
               >
                 <span

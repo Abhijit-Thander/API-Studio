@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
-import { mockResponse as res } from "../../data/mockResponse";
+import { AlertTriangle, Check, Copy, Loader2, Send } from "lucide-react";
+import type { ApiResponse } from "../../lib/http";
+import { useStudio } from "../../store/useStudio";
+import StatusBadge from "../Ui/StatusBadge";
 import Tabs from "../Ui/Tabs";
 import JsonView from "./JsonView";
 
@@ -30,14 +32,23 @@ function Segmented({
   );
 }
 
-function SimpleTable({ head, rows }: { head: string[]; rows: string[][] }) {
+function SimpleTable({
+  head,
+  rows,
+  empty,
+}: {
+  head: string[];
+  rows: string[][];
+  empty: string;
+}) {
+  const cols = {
+    gridTemplateColumns: `repeat(${head.length}, minmax(0, 1fr))`,
+  };
   return (
     <div className="overflow-hidden rounded-lg border border-line">
       <div
         className="grid border-b border-line bg-bg text-[11px] uppercase tracking-wider text-muted"
-        style={{
-          gridTemplateColumns: `repeat(${head.length}, minmax(0, 1fr))`,
-        }}
+        style={cols}
       >
         {head.map((h, i) => (
           <span
@@ -48,13 +59,12 @@ function SimpleTable({ head, rows }: { head: string[]; rows: string[][] }) {
           </span>
         ))}
       </div>
+      {rows.length === 0 && <p className="px-2.5 py-3 text-muted">{empty}</p>}
       {rows.map((r, i) => (
         <div
           key={i}
           className="grid border-b border-line font-mono text-[13px] last:border-b-0"
-          style={{
-            gridTemplateColumns: `repeat(${head.length}, minmax(0, 1fr))`,
-          }}
+          style={cols}
         >
           {r.map((c, j) => (
             <span
@@ -70,13 +80,39 @@ function SimpleTable({ head, rows }: { head: string[]; rows: string[][] }) {
   );
 }
 
-export default function ResponseViewer() {
+function Placeholder({ loading }: { loading?: boolean }) {
+  return (
+    <div className="grid flex-1 place-items-center p-6 text-center">
+      <div className="space-y-2">
+        <div className="mx-auto grid h-10 w-10 place-items-center rounded-full border border-line text-muted">
+          {loading ? (
+            <Loader2 size={18} className="animate-spin text-brand" />
+          ) : (
+            <Send size={16} />
+          )}
+        </div>
+        <p className="font-medium">
+          {loading ? "Sending request..." : "No response yet"}
+        </p>
+        {!loading && (
+          <p className="text-muted">
+            Enter a URL and hit Send to see the response.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ResponseBody({ res }: { res: ApiResponse }) {
   const [tab, setTab] = useState("body");
   const [view, setView] = useState<View>("pretty");
   const [copied, setCopied] = useState(false);
 
-  const pretty = JSON.stringify(res.body, null, 2);
-  const raw = JSON.stringify(res.body);
+  const hasBody = res.kind !== "empty";
+  const pretty =
+    res.kind === "json" ? JSON.stringify(res.body, null, 2) : res.text;
+  const raw = res.text; // exactly what the server sent
   const current = view === "pretty" ? pretty : raw;
 
   const copy = async () => {
@@ -97,15 +133,11 @@ export default function ResponseViewer() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Tabs + response meta */}
       <div className="relative px-3">
         <Tabs items={tabs} active={tab} onChange={setTab} />
 
         <div className="absolute right-3 top-0 flex h-9 items-center gap-4 text-[12px]">
-          <span className="flex items-center gap-1.5 rounded-md border border-brand px-2 py-0.5 font-semibold text-brand">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-            {res.status} {res.statusText}
-          </span>
+          <StatusBadge status={res.status} text={res.statusText} />
           <span className="text-muted">
             Time: <span className="font-medium text-fg">{res.timeMs} ms</span>
           </span>
@@ -115,15 +147,19 @@ export default function ResponseViewer() {
         </div>
       </div>
 
-      {/* Content */}
       <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
         {tab === "body" && (
           <>
             <div className="flex items-center justify-between">
-              <Segmented value={view} onChange={setView} />
+              {res.kind === "json" ? (
+                <Segmented value={view} onChange={setView} />
+              ) : (
+                <span />
+              )}
               <button
                 onClick={copy}
-                className="flex h-7 items-center gap-1.5 rounded-md border border-line px-2.5 text-muted hover:border-muted hover:text-fg"
+                disabled={!hasBody}
+                className="flex h-7 items-center gap-1.5 rounded-md border border-line px-2.5 text-muted hover:border-muted hover:text-fg disabled:opacity-40"
               >
                 {copied ? (
                   <Check size={13} className="text-brand" />
@@ -135,7 +171,9 @@ export default function ResponseViewer() {
             </div>
 
             <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-line bg-bg p-3">
-              {view === "pretty" ? (
+              {!hasBody ? (
+                <p className="text-muted">This response has no body.</p>
+              ) : res.kind === "json" && view === "pretty" ? (
                 <JsonView text={pretty} />
               ) : (
                 <pre className="whitespace-pre-wrap break-all font-mono text-[13px] leading-5 text-fg/80">
@@ -157,16 +195,45 @@ export default function ResponseViewer() {
                 c.path,
                 c.expires,
               ])}
+              empty="Browsers don't expose Set-Cookie headers to JavaScript, so cookies can't be shown here."
             />
           </div>
         )}
 
         {tab === "headers" && (
           <div className="overflow-auto">
-            <SimpleTable head={["Key", "Value"]} rows={res.headers} />
+            <SimpleTable
+              head={["Key", "Value"]}
+              rows={res.headers}
+              empty="No headers."
+            />
           </div>
         )}
       </div>
     </div>
   );
+}
+
+function ErrorState({ message }: { message: string }) {
+  return (
+    <div className="grid flex-1 place-items-center p-6 text-center">
+      <div className="max-w-md space-y-2">
+        <div className="mx-auto grid h-10 w-10 place-items-center rounded-full border border-brand text-brand">
+          <AlertTriangle size={16} />
+        </div>
+        <p className="font-medium">Request failed</p>
+        <p className="text-muted">{message}</p>
+      </div>
+    </div>
+  );
+}
+
+export default function ResponseViewer() {
+  // Select the raw value (undefined = idle). Don't build new objects inside the selector.
+  const state = useStudio((s) => s.responses[s.activeId]);
+
+  if (!state) return <Placeholder />;
+  if (state.phase === "loading") return <Placeholder loading />;
+  if (state.phase === "error") return <ErrorState message={state.message} />;
+  return <ResponseBody res={state.data} />;
 }

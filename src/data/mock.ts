@@ -58,3 +58,24 @@ export const collections: Collection[] = [
 ];
 
 export const environments = ["Production", "Staging", "Local"];
+
+// Variables per environment, used as {{baseUrl}} / {{access_token}} in URLs and auth
+export const envVars: Record<string, Record<string, string>> = {
+  Production: {
+    baseUrl: "https://jsonplaceholder.typicode.com",
+    access_token: "prod_9f3a1c",
+  },
+  Staging: { baseUrl: "https://httpbin.org", access_token: "stg_71b2de" },
+  Local: { baseUrl: "http://localhost:3000", access_token: "" },
+};
+
+export const savedUrls: Record<string, string> = {
+  r1: "{{baseUrl}}/users",
+  r2: "{{baseUrl}}/posts",
+  r3: "{{baseUrl}}/posts/1",
+  r4: "{{baseUrl}}/posts/1",
+  r5: "{{baseUrl}}/posts/1",
+  r6: "{{baseUrl}}/posts/1",
+  r7: "{{baseUrl}}/anything",
+  r8: "{{baseUrl}}/anything",
+};

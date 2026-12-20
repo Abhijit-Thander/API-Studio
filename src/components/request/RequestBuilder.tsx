@@ -1,78 +1,36 @@
 import { useState } from "react";
-import type { Method } from "../../data/mock";
+import { envVars } from "../../data/mock";
+import { buildUrl } from "../../lib/request";
+import { useStudio } from "../../store/useStudio";
 import Tabs from "../Ui/Tabs";
 import AuthPanel from "./AuthPanel";
 import BodyEditor from "./BodyEditor";
-import KeyValueTable, {
-  activeCount,
-  emptyRow,
-  rowsFrom,
-} from "./KeyValueTable";
-import RequestTabs, { type RequestTab } from "./RequestTabs";
+import KeyValueTable, { activeCount } from "./KeyValueTable";
+import RequestTabs from "./RequestTabs";
 import UrlBar from "./UrlBar";
 
-const newTab = (): RequestTab => ({
-  id: crypto.randomUUID(),
-  name: "Untitled Request",
-  method: "GET",
-  url: "",
-  params: [emptyRow()],
-  headers: [emptyRow()],
-  body: "",
-  authType: "none",
-  token: "",
-});
-
-const initialTabs = (): RequestTab[] => [
-  {
-    id: "t1",
-    name: "List customers",
-    method: "GET",
-    url: "https://api.example.com/v1/customers",
-    params: [emptyRow()],
-
-    headers: rowsFrom([["Accept", "application/json"]]),
-    body: "",
-    authType: "bearer",
-    token: "{{access_token}}",
-  },
-  {
-    id: "t2",
-    name: "Create customer",
-    method: "POST",
-    url: "https://api.example.com/v1/customers",
-    params: [emptyRow()],
-    headers: rowsFrom([["Content-Type", "application/json"]]),
-    body: '{\n  "name": "Abhi",\n  "email": "abhi@example.com"\n}',
-    authType: "bearer",
-    token: "{{access_token}}",
-  },
-];
-
 export default function RequestBuilder() {
-  const [tabs, setTabs] = useState<RequestTab[]>(initialTabs);
-  const [activeId, setActiveId] = useState("t1");
+  const tabs = useStudio((s) => s.tabs);
+  const activeId = useStudio((s) => s.activeId);
+  const activeEnv = useStudio((s) => s.activeEnv);
+  const loading = useStudio(
+    (s) => s.responses[s.activeId]?.phase === "loading",
+  );
+  const selectTab = useStudio((s) => s.selectTab);
+  const addTab = useStudio((s) => s.addTab);
+  const closeTab = useStudio((s) => s.closeTab);
+  const update = useStudio((s) => s.updateActive);
+  const send = useStudio((s) => s.send);
+  const cancel = useStudio((s) => s.cancel);
+
   const [config, setConfig] = useState("params");
 
   const active = tabs.find((t) => t.id === activeId)!;
-
-  const update = (patch: Partial<RequestTab>) =>
-    setTabs((ts) =>
-      ts.map((t) => (t.id === activeId ? { ...t, ...patch } : t)),
-    );
-
-  const add = () => {
-    const t = newTab();
-    setTabs((ts) => [...ts, t]);
-    setActiveId(t.id);
-  };
-
-  const close = (id: string) => {
-    const idx = tabs.findIndex((t) => t.id === id);
-    const next = tabs.filter((t) => t.id !== id);
-    setTabs(next);
-    if (id === activeId) setActiveId(next[Math.max(0, idx - 1)].id);
-  };
+  const resolvedUrl = buildUrl(
+    active.url,
+    active.params,
+    envVars[activeEnv] ?? {},
+  );
 
   const configTabs = [
     { id: "params", label: "Params", count: activeCount(active.params) },
@@ -86,18 +44,27 @@ export default function RequestBuilder() {
       <RequestTabs
         tabs={tabs}
         activeId={activeId}
-        onSelect={setActiveId}
-        onClose={close}
-        onAdd={add}
+        onSelect={selectTab}
+        onClose={closeTab}
+        onAdd={addTab}
       />
 
       <UrlBar
         method={active.method}
         url={active.url}
-        onMethod={(method: Method) => update({ method })}
+        loading={loading}
+        onMethod={(method) => update({ method })}
         onUrl={(url) => update({ url })}
-        onSend={() => console.log("send", active)}
+        onSend={send}
+        onCancel={cancel}
       />
+
+      {/* Resolved URL preview: variables + enabled params */}
+      {resolvedUrl && resolvedUrl !== active.url && (
+        <p className="-mt-1 truncate px-3 pb-2 font-mono text-[11px] text-muted">
+          → {resolvedUrl}
+        </p>
+      )}
 
       <div className="px-3">
         <Tabs items={configTabs} active={config} onChange={setConfig} />
