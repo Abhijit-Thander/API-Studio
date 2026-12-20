@@ -1,0 +1,56 @@
+export const mockResponse = {
+  status: 200,
+  statusText: "OK",
+  timeMs: 124,
+  size: "1.2 KB",
+  headers: [
+    ["Content-Type", "application/json; charset=utf-8"],
+    ["Content-Length", "1243"],
+    ["Cache-Control", "no-cache"],
+    ["X-Request-Id", "req_8f2a91c4"],
+    ["X-RateLimit-Remaining", "98"],
+  ] as [string, string][],
+  cookies: [
+    {
+      name: "session_id",
+      value: "a91f3c7e22",
+      domain: "api.example.com",
+      path: "/",
+      expires: "Session",
+    },
+    {
+      name: "theme",
+      value: "dark",
+      domain: "api.example.com",
+      path: "/",
+      expires: "2027-12-20",
+    },
+  ],
+  body: {
+    data: [
+      {
+        id: "cus_1042",
+        name: "Abhi Sharma",
+        email: "abhi@example.com",
+        active: true,
+        balance: 2499.5,
+        tags: ["pro", "early-access"],
+        address: { city: "Kolkata", country: "IN" },
+        deletedAt: null,
+      },
+      {
+        id: "cus_1043",
+        name: "Kriti Pandey",
+        email: "kriti@example.com",
+        active: false,
+        balance: 0,
+        tags: [],
+        address: { city: "Asansol", country: "IN" },
+        deletedAt: null,
+      },
+    ],
+    page: 1,
+    limit: 10,
+    total: 2,
+  },
+};

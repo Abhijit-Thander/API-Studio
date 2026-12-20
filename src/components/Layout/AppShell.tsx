@@ -1,6 +1,7 @@
 import TopBar from "./TopBar";
 import Sidebar from "./Sidebar";
 import RequestBuilder from "../request/RequestBuilder";
+import ResponseViewer from "../response/ResponseViewer";
 
 export default function AppShell() {
   return (
@@ -11,15 +12,14 @@ export default function AppShell() {
         <Sidebar />
 
         <main className="flex min-w-0 flex-1 flex-col">
-          {/* Request builder (Step 4-5) */}
           {/* Request builder */}
           <section className="flex min-h-0 flex-1 flex-col overflow-hidden border-b border-line">
             <RequestBuilder />
           </section>
 
-          {/* Response viewer (Step 6) */}
-          <section className="h-[42%] min-h-50  overflow-auto bg-surface p-2">
-            <p className="text-muted">Response </p>
+          {/* Response viewer  */}
+          <section className="flex h-[42%] min-h-55 flex-col overflow-hidden bg-surface">
+            <ResponseViewer />
           </section>
         </main>
       </div>

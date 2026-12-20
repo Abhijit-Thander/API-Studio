@@ -42,7 +42,7 @@ export default function BodyEditor({ value, onChange }: Props) {
   };
 
   return (
-    <div className="flex h-full min-h-[160px] flex-col gap-2">
+    <div className="flex h-full min-h-40 flex-col gap-2">
       <div className="flex items-center gap-3">
         <span className="rounded border border-line px-1.5 py-0.5 text-[11px] font-medium">
           JSON
