@@ -1,9 +1,21 @@
+import type { AuthType } from "../components/request/AuthPanel";
+import type { KeyValue } from "../components/request/KeyValueTable";
+
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
+export interface SavedData {
+  url: string;
+  params: KeyValue[];
+  headers: KeyValue[];
+  body: string;
+  authType: AuthType;
+  token: string;
+}
 export interface SavedRequest {
   id: string;
   name: string;
   method: Method;
+  data?: SavedData; // set when saved from the app; seed requests use savedUrls instead
 }
 export interface Folder {
   id: string;

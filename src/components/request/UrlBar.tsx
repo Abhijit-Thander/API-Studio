@@ -1,6 +1,7 @@
-import { Loader2, Save, Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import type { Method } from "../../data/mock";
 import MethodSelect from "./MethodSelect";
+import SaveButton from "./SaveButton";
 
 interface Props {
   method: Method;
@@ -51,10 +52,10 @@ export default function UrlBar({
         {loading ? "Cancel" : "Send"}
       </button>
 
-      <button className="flex h-10 items-center gap-2 rounded-lg border border-line px-4 text-muted hover:border-muted hover:text-fg">
-        <Save size={14} />
-        Save
-      </button>
+      {/* <button className="flex h-10 items-center gap-2 rounded-lg border border-line px-4 text-muted hover:border-muted hover:text-fg"> */}
+        {/* <Save size={14} /> */}
+        <SaveButton />
+      {/* </button> */}
     </div>
   );
 }
