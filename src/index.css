@@ -7,6 +7,8 @@
   --surface-2: #161616;
   --line: #262626;
   --fg: #ffffff;
+  --get: #059862;
+  --patch: #ad7a03;
   --muted: #8a8a8a;
 }
 
@@ -16,6 +18,8 @@
   --surface-2: #ececec;
   --line: #e0e0e0;
   --fg: #000000;
+  --get: #059862;
+  --patch: #ad7a03;
   --muted: #6b6b6b;
 }
 
@@ -30,6 +34,8 @@
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
   --color-fg: var(--fg);
+  --color-get: var(--get);
+  --color-patch: var(--patch);
   --color-muted: var(--muted);
 }
 /* css-lint-enable unknownAtRules */
