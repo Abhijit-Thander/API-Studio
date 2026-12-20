@@ -195,7 +195,7 @@ function ResponseBody({ res }: { res: ApiResponse }) {
                 c.path,
                 c.expires,
               ])}
-              empty="Browsers don't expose Set-Cookie headers to JavaScript, so cookies can't be shown here."
+              empty="No cookies in this response. (Cookies are only visible when Proxy is ON.)"
             />
           </div>
         )}

@@ -8,6 +8,7 @@ import BodyEditor from "./BodyEditor";
 import KeyValueTable, { activeCount } from "./KeyValueTable";
 import RequestTabs from "./RequestTabs";
 import UrlBar from "./UrlBar";
+import ProxyToggle from "./ProxyToggle";
 
 export default function RequestBuilder() {
   const tabs = useStudio((s) => s.tabs);
@@ -66,8 +67,11 @@ export default function RequestBuilder() {
         </p>
       )}
 
-      <div className="px-3">
+      <div className="relative px-3">
         <Tabs items={configTabs} active={config} onChange={setConfig} />
+        <div className="absolute right-3 top-0 flex h-9 items-center">
+          <ProxyToggle />
+        </div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto p-3">

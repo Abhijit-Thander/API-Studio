@@ -224,6 +224,9 @@ interface Studio {
   collections: Collection[];
   history: HistoryEntry[];
 
+  useProxy: boolean;
+  setProxy: (v: boolean) => void;
+
   selectTab: (id: string) => void;
   addTab: () => void;
   closeTab: (id: string) => void;
@@ -298,6 +301,7 @@ export const useStudio = create<Studio>()(
       activeEnv: "Production",
       collections: seedCollections,
       history: [],
+      useProxy: import.meta.env.DEV, // ON while developing, OFF in a deployed build
 
       selectTab: (id) => set({ activeId: id }),
 
@@ -351,9 +355,10 @@ export const useStudio = create<Studio>()(
       },
 
       setEnv: (name) => set({ activeEnv: name }),
+      setProxy: (v) => set({ useProxy: v }),
 
       send: async () => {
-        const { tabs, activeId, activeEnv, responses } = get();
+        const { tabs, activeId, activeEnv, responses, useProxy } = get();
         const tab = tabs.find((t) => t.id === activeId);
         if (!tab || responses[tab.id]?.phase === "loading") return;
 
@@ -382,6 +387,7 @@ export const useStudio = create<Studio>()(
             authType: tab.authType,
             token: tab.token,
             vars,
+            viaProxy: useProxy,
             signal: controller.signal,
           });
           next = { phase: "done", data };
